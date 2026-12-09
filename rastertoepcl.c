@@ -24,6 +24,7 @@
  *   zeMonoThreshold=0..255 luminance cut for K ribbon (default 128)
  *
  * History:
+ *   1.0.2  Print each raster page once (copies were being squared).
  *   1.0.1  Overlay-off / K-ribbon jobs end with a blank "I" (print + eject).
  *   1.0.0  Initial release.
  */
@@ -167,8 +168,11 @@ int main(int argc, char *argv[])
   }
   signal(SIGTERM, on_term);
 
-  copies = atoi(argv[4]);
-  if (copies < 1) copies = 1;
+  /* Copies are generated upstream (*cupsManualCopies: True makes the PDF
+   * filter emit one raster page per copy). Multiplying again here printed
+   * copies^2 cards, so each received page is printed exactly once. */
+  (void)argv[4];
+  copies = 1;
 
   num_options = cupsParseOptions(argv[5], 0, &options);
   if (getenv("PPD") && (ppd = ppdOpenFile(getenv("PPD"))) != NULL) {
